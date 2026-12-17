@@ -43,7 +43,7 @@ jobs:
 
       - name: Theme check
         # Pinned to a commit rather than @main so upstream changes can't break us silently.
-        uses: shopify/theme-check-action@58fd69afdfc30110f997ba9e212b302671e00d3b
+        uses: shopify/theme-check-action@58fd69afdfc30110f997ba9e212b302671e00d3b # v2.2.0
         with:
           token: ${{ github.token }}
           theme_root: ${{ inputs.theme_root }}
