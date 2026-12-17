@@ -1,0 +1,51 @@
+# Reusable Theme Check workflow for Glass Atlas theme repos.
+# Lives in glass-atlas/.github; theme repos call it (see caller example).
+#
+# Why this exists: shopify/theme-check-action installs the *latest* @shopify/cli
+# unless told otherwise. Shopify CLI 5.0.0 (27 Oct 2026) changed the
+# `theme check --output json` format from an array of files to
+# { valid, issues: [...] }, which crashes the action with
+# "e.filter is not a function" before any annotations are posted.
+# Upstream: https://github.com/Shopify/theme-check-action/issues/71 (fix PR #72 unmerged).
+#
+# To upgrade: change the defaults below in ONE place, once the action supports CLI 5.
+name: Theme check (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      theme_root:
+        type: string
+        default: '.'
+      flags:
+        type: string
+        default: ''
+      cli_version:
+        description: 'Shopify CLI version. Must be 4.x until the action supports CLI 5.'
+        type: string
+        default: '4.9.6'
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  theme-check:
+    name: Theme check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Shopify CLI 4.9.x and 5.x both need Node >= 22.12.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Theme check
+        # Pinned to a commit rather than @main so upstream changes can't break us silently.
+        uses: shopify/theme-check-action@58fd69afdfc30110f997ba9e212b302671e00d3b # v2.2.0
+        with:
+          token: ${{ github.token }}
+          theme_root: ${{ inputs.theme_root }}
+          flags: ${{ inputs.flags }}
+          version: ${{ inputs.cli_version }}
